@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Guacamole gateway · Thomas Jourda</title>
+<meta name="description" content="Case study: AnyDesk replaced with a containerised Apache Guacamole gateway, with access rights managed from Active Directory.">
+<link rel="canonical" href="https://thomas642.github.io/Portfolio/en/projects/guacamole.html">
+<link rel="alternate" hreflang="fr" href="https://thomas642.github.io/Portfolio/projets/guacamole.html">
+<link rel="alternate" hreflang="en" href="https://thomas642.github.io/Portfolio/en/projects/guacamole.html">
+<link rel="alternate" hreflang="x-default" href="https://thomas642.github.io/Portfolio/projets/guacamole.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_GB">
+<meta property="og:site_name" content="Thomas Jourda">
+<meta property="og:title" content="Apache Guacamole remote-access gateway">
+<meta property="og:description" content="AnyDesk replaced with a containerised web gateway, rights managed from Active Directory. A case study by Thomas Jourda.">
+<meta property="og:url" content="https://thomas642.github.io/Portfolio/en/projects/guacamole.html">
+<meta property="og:image" content="https://thomas642.github.io/Portfolio/assets/og/guacamole-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Case study by Thomas Jourda: Apache Guacamole remote-access gateway">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#080d18">
+<!-- Thème choisi appliqué avant le premier affichage (évite un flash de l'autre thème) -->
+<script>(function(d){var t;try{t=localStorage.getItem("theme")}catch(e){}d.dataset.theme=t==="light"?"light":"dark";d.classList.add("js");addEventListener("load",function(){d.classList.contains("nav-ready")||d.classList.remove("js")})})(document.documentElement)</script>
+<link rel="stylesheet" href="../../assets/style.css?v=20261230a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+</head>
+<body>
+<!-- BODY:START -->
+<a class="skip" href="#top">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../en/index.html" aria-label="Thomas Jourda, portfolio home"><span class="mono-tag" aria-hidden="true">TJ</span><span class="brand-name">Thomas Jourda</span></a>
+    <nav class="mainnav" id="site-nav" aria-label="Sections">
+      <a href="#context">Context</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#access">Access</a>
+      <a href="#challenges">Challenges</a>
+      <a href="#operations">Operations</a>
+    </nav>
+    <div class="top-actions">
+      <span class="lang-switch"><a href="../../projets/guacamole.html" hreflang="fr" lang="fr" aria-label="Version française">FR</a><span class="sl" aria-hidden="true">/</span><span class="on" aria-current="page" lang="en">EN</span></span>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark theme">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open the menu"><svg class="i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+</header>
+
+<main id="top" class="wrap case" tabindex="-1">
+
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="../../en/index.html#projects">← All projects</a>
+  </nav>
+  <section class="case-hero">
+    <div>
+      <p class="kind pro">Work · anonymised</p>
+      <h1>Apache Guacamole remote-access gateway</h1>
+      <p class="lead">
+        AnyDesk replaced with a containerised web gateway whose access rights are managed
+        entirely from Active Directory.
+      </p>
+    </div>
+    <aside class="asset-tag" aria-label="Project sheet">
+      <p class="tag-head"><span>PROJECT SHEET</span><span>BASTION</span></p>
+      <dl>
+        <div><dt>Context</dt><dd>Multi-site company</dd></div>
+        <div><dt>Version</dt><dd>Apache Guacamole 1.6.0</dd></div>
+        <div><dt>Hosting</dt><dd>Docker Compose · DMZ</dd></div>
+        <div><dt>Identity</dt><dd>LDAPS (Active Directory) + TOTP</dd></div>
+        <div><dt>Deliverables</dt><dd>Operations procedure + guide</dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="case-summary" aria-label="At a glance">
+    <dl>
+      <div><dt>Mission</dt><dd>Replace AnyDesk with a remote-access gateway, with no client to install</dd></div>
+      <div><dt>My role</dt><dd>Set-up and documentation (operations procedure, guide)</dd></div>
+      <div><dt>Technologies</dt><dd>Apache Guacamole 1.6.0, Docker Compose, MariaDB, LDAPS, TOTP</dd></div>
+      <div><dt>Outcome</dt><dd>Browser access, Active Directory + TOTP sign-in, rights managed through AD groups</dd></div>
+    </dl>
+  </section>
+
+  <section id="context">
+    <div class="section-head"><h2>Context</h2></div>
+    <div class="prose">
+      <p>
+        Remote access relied on AnyDesk. The main need: reaching production workstations and systems,
+        such as the drying kilns. The secondary need: letting vendors connect to the company's servers to update
+        their software or help out when it breaks down. The goal: a single entry point in the browser, with no client to install,
+        authentication against the company directory, multi-factor authentication and rights granted per scope.
+      </p>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="section-head">
+      <h2>Architecture</h2>
+      <p class="section-intro">Three containers on a DMZ server, with the directory as the source of truth.</p>
+    </div>
+    <figure class="diagram">
+      <div class="diagram-scroll" tabindex="0">
+        <svg viewBox="0 0 1000 380" role="img" aria-labelledby="guac-title guac-desc">
+          <title id="guac-title">Guacamole gateway architecture</title>
+          <desc id="guac-desc">The user connects over HTTPS to the Guacamole web application, hosted with guacd and MariaDB in Docker Compose on a DMZ server. Guacamole checks identity and groups in Active Directory over LDAPS, asks for a TOTP code, then guacd opens the session to production workstations and systems or, for vendors, to the company's RDS servers over RDP.</desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path class="dg-arrow" fill="#4b5b5a" d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+          </defs>
+          <rect class="dg-group" fill="none" stroke="#0b6e8a" stroke-width="1.5" stroke-dasharray="8 6" x="250" y="20" width="440" height="290" rx="10"/>
+          <text class="dg-group-label" fill="#0b6e8a" font-size="12" x="675" y="298" text-anchor="end">DMZ · Docker Compose</text>
+
+          <line class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.6" x1="190" y1="90" x2="276" y2="90" marker-end="url(#arrow)"/>
+          <text class="dg-small" fill="#4b5b5a" font-size="12" x="232" y="80" text-anchor="middle">HTTPS</text>
+          <line class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.6" x1="440" y1="90" x2="516" y2="90" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+          <line class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.6" x1="360" y1="120" x2="360" y2="226" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+          <line class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.6" x1="680" y1="80" x2="696" y2="80" marker-end="url(#arrow)"/>
+          <path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.6" d="M600 120 V190 H696" marker-end="url(#arrow)"/>
+          <text class="dg-small" fill="#4b5b5a" font-size="12" x="648" y="182" text-anchor="middle">RDP</text>
+          <path class="dg-link" fill="none" stroke="#4b5b5a" stroke-width="1.6" d="M440 108 H480 V320 H696" marker-end="url(#arrow)"/>
+          <text class="dg-small" fill="#4b5b5a" font-size="12" x="578" y="340" text-anchor="middle">LDAPS · service account</text>
+
+          <g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="20" y="60" width="170" height="60" rx="6"/><text fill="#152120" font-size="15" font-weight="600" x="105" y="86" text-anchor="middle">User</text><text class="dg-sub" fill="#4b5b5a" font-size="12" x="105" y="105" text-anchor="middle">web browser</text></g>
+          <g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="280" y="60" width="160" height="60" rx="6"/><text fill="#152120" font-size="15" font-weight="600" x="360" y="86" text-anchor="middle">Guacamole</text><text class="dg-sub" fill="#4b5b5a" font-size="12" x="360" y="105" text-anchor="middle">web · TOTP</text></g>
+          <g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="520" y="60" width="160" height="60" rx="6"/><text fill="#152120" font-size="15" font-weight="600" x="600" y="86" text-anchor="middle">guacd</text><text class="dg-sub" fill="#4b5b5a" font-size="12" x="600" y="105" text-anchor="middle">protocol gateway</text></g>
+          <g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="280" y="230" width="160" height="60" rx="6"/><text fill="#152120" font-size="15" font-weight="600" x="360" y="256" text-anchor="middle">MariaDB</text><text class="dg-sub" fill="#4b5b5a" font-size="12" x="360" y="275" text-anchor="middle">connections, rights</text></g>
+          <g class="dg-core"><rect fill="#dcebef" stroke="#0b6e8a" stroke-width="1.5" x="700" y="50" width="240" height="60" rx="6"/><text fill="#152120" font-size="15" font-weight="600" x="820" y="76" text-anchor="middle">Production systems</text><text class="dg-sub" fill="#4b5b5a" font-size="12" x="820" y="95" text-anchor="middle">kilns, workstations</text></g>
+          <g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="700" y="160" width="240" height="60" rx="6"/><text fill="#152120" font-size="15" font-weight="600" x="820" y="186" text-anchor="middle">RDS servers</text><text class="dg-sub" fill="#4b5b5a" font-size="12" x="820" y="205" text-anchor="middle">vendors: updates, support</text></g>
+          <g class="dg-box"><rect fill="#ffffff" stroke="#b4c1c0" stroke-width="1.5" x="700" y="290" width="160" height="60" rx="6"/><text fill="#152120" font-size="15" font-weight="600" x="780" y="316" text-anchor="middle">Active Directory</text><text class="dg-sub" fill="#4b5b5a" font-size="12" x="780" y="335" text-anchor="middle">GRP-GUAC-* groups</text></g>
+        </svg>
+      </div>
+      <figcaption>Conceptual diagram, server names and addresses removed.</figcaption>
+    </figure>
+  </section>
+
+  <section id="access">
+    <div class="section-head">
+      <h2>Access</h2>
+      <p class="section-intro">One group in the directory, one group with the same name in Guacamole.</p>
+    </div>
+    <div class="two-col">
+      <div class="prose">
+        <p>
+          <strong>Authentication.</strong> Guacamole binds to the directory with a dedicated, read-only service account.
+          Users then sign in with their own AD account and confirm with a TOTP code.
+        </p>
+        <p>
+          Each scope (drying kilns, production workstations, servers opened to vendors…) maps to an AD security group named
+          <code>GRP-GUAC-&lt;SCOPE&gt;</code> and to a Guacamole group with exactly the same name.
+          The AD group holds the people, the Guacamole group holds the rights on the machines.
+        </p>
+        <p>
+          Day to day, everything happens in the Active Directory console: adding someone to the group opens
+          the machines to them, removing them closes access. A leaver processed in the directory automatically loses gateway access.
+        </p>
+      </div>
+      <div class="callout">
+        <p class="col-title">Break-glass access</p>
+        <p>
+          One admin group was deliberately kept local, with no counterpart in the directory.
+          If Active Directory or the LDAPS link goes down, it is the only way left into the gateway.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="challenges">
+    <div class="section-head">
+      <h2>Challenges</h2>
+      <p class="section-intro">Silent traps, identified then documented for whoever comes next.</p>
+    </div>
+    <div class="grid-2">
+      <div class="callout">
+        <p class="col-title">Deletion bug in 1.6.0</p>
+        <p>Deleting a group from the interface returns "Unexpected error": the JDBC extension builds an SQL query missing an <code>AND</code> operator. Deletion is therefore done in the database, after a backup, by ID, with a final check of the related tables.</p>
+      </div>
+      <div class="callout">
+        <p class="col-title">Invisible tree</p>
+        <p>Allowing a connection is not enough: every parent folder must be allowed too, and they are not ticked automatically. Otherwise the user signs in and sees nothing, with no error message.</p>
+      </div>
+      <div class="callout">
+        <p class="col-title">Wrong directory queried</p>
+        <p>The MySQL extension loads before LDAP: an account that also exists locally never queries the directory. Troubleshooting therefore starts by checking for <code>authenticated by "ldap"</code> in the logs.</p>
+      </div>
+      <div class="callout">
+        <p class="col-title">Failures without errors</p>
+        <p>A group name differing by one capital letter or a space, or a deletion by name with an accented character: the operation "succeeds" and does nothing. Hence the rules: copy-paste names and delete by ID.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="operations">
+    <div class="section-head"><h2>Operations</h2></div>
+    <ul class="result-list">
+      <li><span class="badge ok">LDAP</span> Active Directory authentication working: a dedicated service account for the bind, personal AD accounts for users.</li>
+      <li><span class="badge ok">Backup</span> Weekly automated backup via cron, plus a database export before any manual change.</li>
+      <li><span class="badge ok">Troubleshooting</span> A four-step checklist, in order, for the "user signs in but sees nothing" case.</li>
+      <li><span class="badge ok">Logs</span> Debug mode used only for troubleshooting and switched off straight after: it writes directory contents to the logs.</li>
+      <li><span class="badge wip">To watch</span> Expiry dates of the LDAPS certificates and the root authority: an expired certificate cuts authentication without warning.</li>
+      <li><span class="badge ok">Dedicated OU</span> The <code>GRP-GUAC-*</code> groups are gathered in an OU reserved for Guacamole, which contains only those groups; Guacamole's group search points to this OU.</li>
+    </ul>
+    <p class="note">
+      Two documents delivered: a formal operations procedure and a simplified guide for the team.
+      When they were written (09/2026), the RDS servers group and the break-glass access were in place;
+      the other scopes were planned.
+    </p>
+  </section>
+
+  <nav class="next-case pager" aria-label="Other case studies">
+    <a class="prev" href="leon.html">
+      <span>Previous case study</span>
+      <strong>← Network switching overhaul at an industrial site</strong>
+    </a>
+    <a class="next" href="deployment.html">
+      <span>Next case study</span>
+      <strong>Automated workstation deployment server →</strong>
+    </a>
+  </nav>
+
+</main>
+
+<footer class="wrap">
+  <nav class="footer-cases" aria-label="Case studies">
+    <p class="col-title">Case studies</p>
+      <a href="leon.html">Network switching (Léon)</a>
+      <a href="guacamole.html" aria-current="page">Guacamole gateway</a>
+      <a href="deployment.html">Deployment server</a>
+      <a href="observability.html">Observability stack</a>
+      <a href="bako.html">BAKO</a>
+  </nav>
+  <div class="footer-inner">
+    <p>Thomas Jourda · Systems and network administrator · 2026</p>
+    <nav aria-label="Footer">
+      <a href="../../en/index.html#projects">Projects</a>
+      <a href="../../en/index.html#contact">Contact</a>
+      <a href="#top">Back to top ↑</a>
+      <a href="../legal.html">Legal notice</a>
+    </nav>
+  </div>
+</footer>
+
+<a id="to-top" class="to-top" href="#top" aria-label="Back to top of page" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+<!-- BODY:END -->
+<script src="../../assets/main.js?v=20261230a"></script>
+<script type="module">const f=document.querySelector("figure.diagram");const gl=()=>{try{const c=document.createElement("canvas");return!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}};if(f&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const o=new IntersectionObserver((e)=>{if(e[0].isIntersecting){o.disconnect();if(gl())import("../../assets/scene3d.js?v=20261230a")}},{rootMargin:"600px 0px"});o.observe(f)}</script>
+</body>
+</html>

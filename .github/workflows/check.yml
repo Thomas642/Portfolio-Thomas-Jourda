@@ -1,0 +1,38 @@
+name: Vérification du site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lecteur de PDF (contrôle du CV)
+        run: python3 -m pip install "pypdf==7.4.2"
+      - name: Liens, ancres, SEO, paires FR/EN, chiffres, sitemap, PDF
+        run: python3 tools/check_site.py
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Dépendances verrouillées (Three.js, esbuild, Playwright)
+        run: npm ci
+      - name: Les fichiers 3D publiés correspondent aux sources
+        run: npm run build && git diff --exit-code -- assets/rack3d.js assets/scene3d.js
+      - name: Navigateur Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Tests navigateur (filtres, thème, menu, accessibilité, 3D)
+        run: npm run test:browser
