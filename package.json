@@ -1,0 +1,18 @@
+{
+  "name": "portfolio-thomas-jourda",
+  "private": true,
+  "description": "Compilation des vues 3D du portfolio (Three.js + esbuild) et vérifications du site.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build:rack": "esbuild src/rack3d-entry.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=assets/rack3d.js",
+    "build:scenes": "esbuild src/scenes-entry.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=assets/scene3d.js",
+    "build": "npm run build:rack && npm run build:scenes",
+    "check": "python3 tools/check_site.py",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "three": "0.187.0"
+  }
+}
