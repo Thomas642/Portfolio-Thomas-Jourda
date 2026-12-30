@@ -23,8 +23,8 @@
 <link rel="preload" href="../../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#080d18">
 <!-- Thème choisi appliqué avant le premier affichage (évite un flash de l'autre thème) -->
-<script>(function(d){var t;try{t=localStorage.getItem("theme")}catch(e){}d.dataset.theme=t==="light"?"light":"dark";d.classList.add("js");addEventListener("load",function(){d.classList.contains("nav-ready")||d.classList.remove("js")})})(document.documentElement)</script>
-<link rel="stylesheet" href="../../assets/style.css?v=20261230a">
+<script src="../../assets/boot.js?v=20261230b"></script>
+<link rel="stylesheet" href="../../assets/style.css?v=20261230b">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 </head>
@@ -343,7 +343,7 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </a>
 <!-- BODY:END -->
-<script src="../../assets/main.js?v=20261230a"></script>
-<script type="module">const f=document.querySelector("figure.diagram");const gl=()=>{try{const c=document.createElement("canvas");return!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}};if(f&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const o=new IntersectionObserver((e)=>{if(e[0].isIntersecting){o.disconnect();if(gl())import("../../assets/scene3d.js?v=20261230a")}},{rootMargin:"600px 0px"});o.observe(f)}</script>
+<script src="../../assets/main.js?v=20261230b"></script>
+<script type="module" src="../../assets/scene3d-loader.js?v=20261230b"></script>
 </body>
 </html>

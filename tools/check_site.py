@@ -3,7 +3,7 @@
 
 Contrôle : liens et ressources internes, ancres (#fragment), titre, description,
 canonical, paires FR/EN (hreflang), sitemap, nombre de projets affiché,
-formules périmées, chiffres identiques entre pages FR et EN,
+formules périmées, chiffres identiques entre pages FR et EN, absence de script intégré (CSP),
 absence de numéro de téléphone dans les pages et les PDF publiés,
 et PDF du CV identiques à la vue recruteur (PDF : seulement si le module pypdf est installé, comme dans le workflow GitHub).
 Usage : python3 tools/check_site.py  (code de sortie 1 en cas de problème)
@@ -159,6 +159,12 @@ def main():
                 problems.append(f"{rel} : le compteur indique « {p.count_text.strip()} » pour {p.projects} cartes")
 
         text = f.read_text(encoding="utf-8")
+        # CSP sans 'unsafe-inline' pour les scripts : aucun script intégré ni attribut on…="" dans les pages
+        for m in re.finditer(r"<script\b(?![^>]*\bsrc=)[^>]*>", text):
+            problems.append(f"{rel} : script intégré au HTML (bloqué par la CSP) : {m.group()[:50]}")
+        for m in re.finditer(r"\son[a-z]+\s*=\s*[\"']", text):
+            handler = m.group().strip().split("=")[0]
+            problems.append(f"{rel} : attribut {handler} (bloqué par la CSP)")
         if PHONE.search(re.sub(r"<script.*?</script>|<svg.*?</svg>", "", text, flags=re.S)):
             problems.append(f"{rel} : un numéro de téléphone semble présent")
 

@@ -23,8 +23,8 @@
 <link rel="preload" href="../../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#080d18">
 <!-- Thème choisi appliqué avant le premier affichage (évite un flash de l'autre thème) -->
-<script>(function(d){var t;try{t=localStorage.getItem("theme")}catch(e){}d.dataset.theme=t==="light"?"light":"dark";d.classList.add("js");addEventListener("load",function(){d.classList.contains("nav-ready")||d.classList.remove("js")})})(document.documentElement)</script>
-<link rel="stylesheet" href="../../assets/style.css?v=20261230a">
+<script src="../../assets/boot.js?v=20261230b"></script>
+<link rel="stylesheet" href="../../assets/style.css?v=20261230b">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 </head>
@@ -146,15 +146,15 @@
     </div>
     <div class="shots">
       <figure class="shot">
-        <a href="../../assets/img/grafana-vps.webp"><img src="../../assets/img/grafana-vps.webp" width="1531" height="762" loading="lazy" decoding="async" alt="Grafana dashboard of the VPS: uptime of 11.1 weeks, CPU at 34.5%, RAM at 32%, disk at 68.4%, with CPU, memory, network and system load graphs over 6 hours."></a>
+        <a href="../../assets/img/grafana-vps.webp?v=20261230b"><img src="../../assets/img/grafana-vps.webp?v=20261230b" width="1531" height="762" loading="lazy" decoding="async" alt="Grafana dashboard of the VPS: uptime of 11.1 weeks, CPU at 34.5%, RAM at 32%, disk at 68.4%, with CPU, memory, network and system load graphs over 6 hours."></a>
         <figcaption><strong>Server overview.</strong> Uptime, CPU, memory, disk, network throughput and system load over the last 6 hours. Captured on 24/09/2026.</figcaption>
       </figure>
       <figure class="shot">
-        <a href="../../assets/img/grafana-securite.webp"><img src="../../assets/img/grafana-securite.webp" width="1531" height="399" loading="lazy" decoding="async" alt="Grafana logs and security dashboard: 1.22k failed SSH attempts, 134 fail2ban bans, 66 nginx errors, 12k nginx requests, and log volume by source."></a>
+        <a href="../../assets/img/grafana-securite.webp?v=20261230b"><img src="../../assets/img/grafana-securite.webp?v=20261230b" width="1531" height="399" loading="lazy" decoding="async" alt="Grafana logs and security dashboard: 1.22k failed SSH attempts, 134 fail2ban bans, 66 nginx errors, 12k nginx requests, and log volume by source."></a>
         <figcaption><strong>Logs and security.</strong> Failed SSH attempts, fail2ban bans, nginx errors and requests, log volume by source, over 2 days. Captured on 24/09/2026.</figcaption>
       </figure>
       <figure class="shot">
-        <a href="../../assets/img/grafana-geomap.webp"><img src="../../assets/img/grafana-geomap.webp" width="1499" height="297" loading="lazy" decoding="async" alt="Grafana fail2ban dashboard: gauge showing 73 bans over 24 hours and a world map of banned IP addresses, concentrated in Europe, Asia and North America."></a>
+        <a href="../../assets/img/grafana-geomap.webp?v=20261230b"><img src="../../assets/img/grafana-geomap.webp?v=20261230b" width="1499" height="297" loading="lazy" decoding="async" alt="Grafana fail2ban dashboard: gauge showing 73 bans over 24 hours and a world map of banned IP addresses, concentrated in Europe, Asia and North America."></a>
         <figcaption><strong>fail2ban bans.</strong> Number of bans over 24 hours and a map of banned addresses, geolocated with the GeoLite2 database. Captured on 24/09/2026.</figcaption>
       </figure>
     </div>
@@ -227,7 +227,7 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </a>
 <!-- BODY:END -->
-<script src="../../assets/main.js?v=20261230a"></script>
-<script type="module">const f=document.querySelector("figure.diagram");const gl=()=>{try{const c=document.createElement("canvas");return!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}};if(f&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const o=new IntersectionObserver((e)=>{if(e[0].isIntersecting){o.disconnect();if(gl())import("../../assets/scene3d.js?v=20261230a")}},{rootMargin:"600px 0px"});o.observe(f)}</script>
+<script src="../../assets/main.js?v=20261230b"></script>
+<script type="module" src="../../assets/scene3d-loader.js?v=20261230b"></script>
 </body>
 </html>

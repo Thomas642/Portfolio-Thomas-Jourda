@@ -11,15 +11,23 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
   ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".pdf": "application/pdf", ".xml": "application/xml" };
 
-// Serveur statique qui reproduit le site en ligne (servi à la racine du domaine)
+// En-têtes de sécurité lus dans la configuration Nginx du VPS : les tests tournent avec la même CSP qu'en ligne
+const NGINX = await readFile(join(ROOT, "deploy/nginx/thomas-jourda.fr.conf"), "utf8");
+const HEADERS = Object.fromEntries([...NGINX.matchAll(/^\s*add_header\s+(\S+)\s+"([^"]*)"\s+always;/gm)]
+  .filter((m) => m[1] !== "Strict-Transport-Security").map((m) => [m[1], m[2]]));
+if (!HEADERS["Content-Security-Policy"]) throw new Error("CSP introuvable dans deploy/nginx/thomas-jourda.fr.conf");
+
+// Serveur statique qui reproduit le site en ligne (servi à la racine du domaine, page 404 comme Nginx)
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
   let file = normalize(join(ROOT, path.slice(1)));
   if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
   try {
     if ((await stat(file)).isDirectory()) file = join(file, "index.html");
-    res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" }).end(await readFile(file));
-  } catch { res.writeHead(404).end(); }
+    res.writeHead(200, { ...HEADERS, "content-type": TYPES[extname(file)] || "application/octet-stream" }).end(await readFile(file));
+  } catch {
+    res.writeHead(404, { ...HEADERS, "content-type": TYPES[".html"] }).end(await readFile(join(ROOT, "404.html")));
+  }
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
@@ -37,6 +45,7 @@ async function page(opts = {}) {
   const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push("CSP : " + m.text().slice(0, 140)); });
   return { p, ctx, errors };
 }
 
@@ -51,6 +60,37 @@ await test("Filtres de projets (FR)", async () => {
   await p.click('[data-filter="pro"]');
   expect((await visible()) === 4 && (await count()).startsWith("4 projets"), `Professionnel : ${await visible()}, « ${await count()} »`);
   expect(errors.length === 0, "erreur JS : " + errors[0]);
+  await ctx.close();
+});
+
+await test("CSP stricte : aucune violation sur les pages principales", async () => {
+  const { p, ctx, errors } = await page();
+  for (const u of ["index.html", "en/", "visite.html", "projets/deploiement.html", "en/projects/leon.html", "cv.html", "en/resume.html", "mentions-legales.html", "nexiste-pas"]) {
+    await p.goto(BASE + u, { waitUntil: "networkidle" });
+  }
+  expect(errors.length === 0, errors[0]);
+  await ctx.close();
+});
+
+await test("Page 404 en anglais sous /en/ et en français ailleurs", async () => {
+  const { p, ctx, errors } = await page();
+  const r = await p.goto(BASE + "en/nexiste-pas");
+  expect(r.status() === 404, "statut " + r.status());
+  expect((await p.title()).startsWith("Page not found") && (await p.getAttribute("html", "lang")) === "en", "404 EN : " + await p.title());
+  await p.goto(BASE + "nexiste-pas");
+  expect((await p.title()).startsWith("Page introuvable"), "404 FR : " + await p.title());
+  expect(await p.evaluate(() => getComputedStyle(document.body).backgroundColor) !== "rgba(0, 0, 0, 0)", "404 sans feuille de style");
+  expect(errors.length === 0, errors[0]);
+  await ctx.close();
+});
+
+await test("Bouton « Imprimer » de la vue recruteur", async () => {
+  const { p, ctx, errors } = await page();
+  await p.goto(BASE + "cv.html");
+  await p.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+  await p.click("[data-print]");
+  expect((await p.evaluate(() => window.__printed)) === 1, "l'impression n'est pas lancée");
+  expect(errors.length === 0, errors[0]);
   await ctx.close();
 });
 
@@ -148,7 +188,7 @@ await test("3D des études de cas chargée seulement à l'approche du schéma", 
 const glBrowser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 await test("Visite et étude de cas : la 3D s'affiche avec WebGL", async () => {
   const ctx = await glBrowser.newContext({ viewport: { width: 1280, height: 900 } });
-  const p = await ctx.newPage(); const errors = []; p.on("pageerror", (e) => errors.push(e.message));
+  const p = await ctx.newPage(); const errors = []; p.on("pageerror", (e) => errors.push(e.message)); p.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push("CSP : " + m.text().slice(0, 140)); });
   const hasGL = await p.evaluate(() => { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); });
   if (!hasGL) { results.push(["–", "WebGL indisponible sur cette machine : test 3D ignoré"]); await ctx.close(); return; }
   await p.goto(BASE + "visite.html");
