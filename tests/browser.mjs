@@ -11,11 +11,10 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
   ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".pdf": "application/pdf", ".xml": "application/xml" };
 
-// Serveur statique qui reproduit l'adresse GitHub Pages : /Portfolio/…
+// Serveur statique qui reproduit le site en ligne (servi à la racine du domaine)
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
-  if (!path.startsWith("/Portfolio/")) { res.writeHead(404).end(); return; }
-  let file = normalize(join(ROOT, path.slice("/Portfolio/".length)));
+  let file = normalize(join(ROOT, path.slice(1)));
   if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
   try {
     if ((await stat(file)).isDirectory()) file = join(file, "index.html");
@@ -23,7 +22,7 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(404).end(); }
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const BASE = `http://127.0.0.1:${server.address().port}/Portfolio/`;
+const BASE = `http://127.0.0.1:${server.address().port}/`;
 
 const results = [];
 async function test(name, fn) {

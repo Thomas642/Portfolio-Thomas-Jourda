@@ -1,0 +1,15 @@
+# Journaux du portfolio : rotation quotidienne, conservés 14 jours.
+# À copier dans /etc/logrotate.d/thomas-jourda
+/var/log/nginx/thomas-jourda/*.log {
+    daily
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0640 www-data adm
+    sharedscripts
+    postrotate
+        invoke-rc.d nginx rotate >/dev/null 2>&1 || true
+    endscript
+}

@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = "https://thomas642.github.io/Portfolio/"
+BASE = "https://thomas-jourda.fr/"
 SKIP_DIRS = {"src", "tools", "node_modules", ".git", ".github"}
 PHONE = re.compile(r"(?:\+33\s?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b")
 
@@ -101,7 +101,7 @@ def url_to_file(url):
     """Adresse publique du site → fichier local (ou None si hors site)."""
     if not url.startswith(BASE):
         return None
-    rel = unquote(urlsplit(url).path[len("/Portfolio/"):])
+    rel = unquote(urlsplit(url).path[1:])
     target = ROOT / rel
     return target / "index.html" if rel == "" or rel.endswith("/") else target
 
@@ -138,10 +138,7 @@ def main():
             if parts.scheme or link.startswith("//"):
                 continue  # mailto:, https:, data: … : hors périmètre
             if parts.path.startswith("/"):
-                target = ROOT / unquote(parts.path[len("/Portfolio/"):]) if parts.path.startswith("/Portfolio/") else None
-                if target is None:
-                    problems.append(f"{rel} : chemin absolu hors du site : {link}")
-                    continue
+                target = ROOT / unquote(parts.path[1:])  # site servi à la racine du domaine
             elif parts.path:
                 target = (f.parent / unquote(parts.path)).resolve()
             else:

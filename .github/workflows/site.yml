@@ -1,0 +1,116 @@
+name: Vérification et déploiement du site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lecteur de PDF (contrôle du CV)
+        run: python3 -m pip install "pypdf==7.4.2"
+      - name: Liens, ancres, SEO, paires FR/EN, chiffres, sitemap, PDF
+        run: python3 tools/check_site.py
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Dépendances verrouillées (Three.js, esbuild, Playwright)
+        run: npm ci
+      - name: Les fichiers 3D publiés correspondent aux sources
+        run: npm run build && git diff --exit-code -- assets/rack3d.js assets/scene3d.js
+      - name: Navigateur Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Tests navigateur (filtres, thème, menu, accessibilité, 3D)
+        run: npm run test:browser
+
+  # Copie du site sur le VPS, seulement après les vérifications et seulement depuis main.
+  # Secrets à créer dans GitHub (Settings > Secrets and variables > Actions) : voir deploy/README.md.
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [check, browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configuration du déploiement présente ?
+        id: cfg
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "::warning::Secrets de déploiement absents : rien n'est copié sur le VPS (voir deploy/README.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Fichiers publiés (sans sources, outils ni tests)
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          mkdir _site
+          cp -r index.html 404.html cv.html visite.html mentions-legales.html robots.txt sitemap.xml assets en projets _site/
+      - name: Clé SSH de déploiement
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Copie sur le VPS (rsync, accès limité au dossier du site)
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          rsync -rlz --delete --checksum --chmod=D755,F644 \
+            -e "ssh -i ~/.ssh/deploy_key -p ${DEPLOY_PORT:-22} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            _site/ "${DEPLOY_USER}@${DEPLOY_HOST}:."
+      - name: Le site répond
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          curl -fsS --retry 3 --retry-delay 5 https://thomas-jourda.fr/ | grep -q "Thomas Jourda"
+          curl -fsS https://thomas-jourda.fr/en/ | grep -q "Thomas Jourda"
+
+  # Ancienne adresse (thomas642.github.io/Portfolio/) : pages de redirection vers le nouveau domaine.
+  # À activer une fois le site en ligne sur le VPS : GitHub Pages > Source « GitHub Actions »,
+  # puis variable de dépôt PAGES_REDIRECT = true (voir deploy/README.md).
+  pages-redirect:
+    if: github.ref == 'refs/heads/main' && vars.PAGES_REDIRECT == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pages de redirection
+        run: python3 tools/make_redirects.py _redirect
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _redirect
+      - id: pages
+        uses: actions/deploy-pages@v4
